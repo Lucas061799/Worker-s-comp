@@ -501,8 +501,11 @@ export function CheckGlyph({ className = 'w-3.5 h-3.5' }) {
 export function InfoPanel({ children, icon, lead, tone = 'info', footer, className = '' }) {
   const info = tone === 'info'
   const variant = info ? '' : ` im-info-panel--${tone}`
+  /* Good news is a short line, so it spans three quarters of the column
+     rather than stretching its text across the whole of it. */
+  const width = tone === 'good' ? ' sm:w-3/4' : ''
   return (
-    <div className={`im-info-panel${variant} rounded-xl p-4 flex items-start gap-3 ${className}`}>
+    <div className={`im-info-panel${variant} rounded-xl p-4 flex items-start gap-3${width} ${className}`}>
       {/* Every panel's mark sits in a tinted disc, the neutral one included:
           the brand wash for info, the tone's own for the rest. The neutral
           mark used to float bare at 20px with a gradient stroke; in the disc

@@ -209,7 +209,7 @@ export default function Quote({ formData, updateFormData, onBound, onBack, onRef
               onClick={() => setPresenting(true)}
               className="im-btn-outline h-10 px-6 w-full inline-flex items-center justify-center rounded-xl text-sm font-semibold"
             >
-              Present quote
+              Download quote
             </button>
             <button
               type="button"

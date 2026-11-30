@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
-import { Input, Select, Checkbox, FormGrid, DateInput } from '../../components/FormField'
+import { Input, Select, Checkbox, FormGrid, DateInput, Textarea } from '../../components/FormField'
 import AddressAutocomplete from '../../components/AddressAutocomplete'
-import { FieldGroup, YesNo, InfoPanel, Tag, InfoDot } from '../../components/wc/primitives'
+import { FieldGroup, YesNo, InfoPanel, Tag, InfoDot, AlertGlyph, CheckGlyph } from '../../components/wc/primitives'
 import { US_STATES } from '../PageZero'
 
 const ENTITY_OPTIONS = [
@@ -21,6 +21,9 @@ const EXPERIENCE_OPTIONS = Array.from({ length: 11 }, (_, i) =>
    from, and an ⓘ for the fields that need a sentence of explanation the
    column has no room to print. Passed to Input/Select as the label, so one
    definition keeps every column on the same baseline. */
+const MIN_WORDS = 10
+const countWords = (text) => (text || '').trim().split(/\s+/).filter(Boolean).length
+
 function fieldLabel(text, { required, optional, tag, info } = {}) {
   return (
     <span className="flex items-center gap-2 min-h-5">
@@ -64,6 +67,10 @@ export default function BusinessInfo({ formData, updateFormData, showErrors = fa
      boxes edit that same answer rather than keeping a copy, so a change here
      is the date everything else shows. */
   const setPageZero = (key) => (val) => updateFormData('pageZero', { [key]: val })
+  /* Asked here now, at the foot of the business's own details, but still
+     filed with the coverage history where the summary reads it. */
+  const operations = formData.history?.operations
+  const words = countWords(operations)
   const err = (key) => showErrors && (data[key] === undefined || data[key] === null || data[key] === '')
 
   /* A contracting class started with a license number means CSLB has already
@@ -405,6 +412,45 @@ export default function BusinessInfo({ formData, updateFormData, showErrors = fa
               error={err('email')}
             />
           </FormGrid>
+        </div>
+      </FieldGroup>
+
+      <FieldGroup label="Operations">
+        {/* The count lives inside the field's own wrapper, so the group's
+            space-y-5 pushes the pair rather than opening a gap between the
+            box and the line that belongs to it. */}
+        <div>
+          <Textarea
+            label="Description of operations"
+            required
+            value={operations}
+            onChange={val => updateFormData('history', { operations: val })}
+            placeholder="Briefly describe what the business does day to day (at least 10 words)…"
+            rows={3}
+          />
+          {/* Not how many words, only whether there are enough: the
+              running count was a number to do arithmetic on, where the
+              answer wanted is yes or no. The chips are the pair this app
+              already uses for pass and fail, so no new colour appears
+              for this one line. */}
+          <p className={`text-[11px] mt-1.5 flex items-center gap-1.5 text-gray-500 ${
+            words >= MIN_WORDS ? 'im-mark-pass' : 'im-mark-fail'}`}>
+            {/* The label is its own span, not a bare text node: a text
+                node becomes an anonymous flex item, which is a fragile
+                thing to hang items-center on. The literal space goes with
+                it — gap-1.5 already sets the distance. */}
+            {words >= MIN_WORDS ? (
+              <>
+                <CheckGlyph className="w-3.5 h-3.5 shrink-0" />
+                <span>Meets the {MIN_WORDS}-word minimum</span>
+              </>
+            ) : (
+              <>
+                <AlertGlyph className="w-3.5 h-3.5 shrink-0" />
+                <span>At least {MIN_WORDS} words</span>
+              </>
+            )}
+          </p>
         </div>
       </FieldGroup>
     </div>
