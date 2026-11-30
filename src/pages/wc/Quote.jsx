@@ -93,13 +93,45 @@ function ClientPresentModal({ total, carrier, effectiveDate, businessName, onClo
   )
 }
 
-export default function Quote({ formData, updateFormData, onBound, onBack, onRefer }) {
+/* The carrier's decline, as the marketplace shows it: the market's mark and
+   its answer, and beside it the note pointing back to the other markets. */
+function DeclinedNotice({ carrier, carrierMeta }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <div className="rounded-2xl p-6" style={{ background: 'var(--surface-card)', border: '1px solid var(--line)' }}>
+        <div className="flex items-center justify-between gap-3 pb-4" style={{ borderBottom: '1px solid var(--line-soft)' }}>
+          {carrierMeta
+            ? <CarrierLogo carrier={carrierMeta} band named className="im-carrier-tile-bare !px-0" />
+            : <p className="text-[15px] font-bold text-gray-900 leading-tight">{carrier}</p>}
+          <span className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full shrink-0"
+            style={{ background: 'rgba(239,68,68,0.10)', color: '#B91C1C' }}>
+            Declined
+          </span>
+        </div>
+        <p className="text-[13.5px] leading-relaxed pt-4" style={{ color: 'var(--ink-2)' }}>
+          <b>{carrier}</b> has declined this submission based on the information provided.
+        </p>
+      </div>
+      <div className="im-banner rounded-2xl p-6">
+        <p className="text-[14px] font-bold mb-2" style={{ color: 'var(--ink)' }}>Important information</p>
+        <ul className="list-disc pl-4 text-[13px] leading-relaxed text-gray-600 space-y-1">
+          <li>You may go back to the Price Indication page and try another market by selecting <b>Shop more carriers</b>.</li>
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+export default function Quote({ formData, updateFormData, onBound, onBack, onRefer, onShopMore }) {
   const pz = formData.pageZero || {}
   const biz = formData.business || {}
   const bindData = formData.bind || {}
   const carrier = bindData.selectedCarrier || 'CNA'
   const carrierMeta = CARRIERS.find(c => c.name === carrier)
   const price = bindData.premium || 5240
+  /* A market that turned the risk down at its own questions — nothing to
+     price or bind, only the way back to the others. */
+  const declined = !!bindData.declined
   const brokerFee = bindData.brokerFee ?? ''
   const fees = feesFor(price, Number(brokerFee) || 0)
 
@@ -120,6 +152,10 @@ export default function Quote({ formData, updateFormData, onBound, onBack, onRef
 
   return (
     <div className="w-full space-y-6">
+      {declined ? (
+        <DeclinedNotice carrier={carrier} carrierMeta={carrierMeta} />
+      ) : (
+      <>
       {/* Eligibility banner — reuses the shared Banner primitive */}
       <Banner icon="check">
         <b className="text-gray-900">Good news!</b>{' '}
@@ -221,6 +257,23 @@ export default function Quote({ formData, updateFormData, onBound, onBack, onRef
           </div>
         </div>
       </div>
+      </>
+      )}
+
+      {/* Shop more as its own bar, above the referral — the way back to the
+          other markets comes before handing the risk to an underwriter. */}
+      {onShopMore && (
+        <div className="rounded-xl p-4 flex flex-wrap items-center justify-between gap-3"
+          style={{ background: 'var(--surface-card)', border: '1px solid var(--line)' }}>
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold text-gray-700">Want to compare other carriers?</p>
+            <p className="text-[12px] text-gray-500">Select Shop more carriers to return to the Price Indication page and review available carriers again.</p>
+          </div>
+          {/* The brand gradient, so it reads as the move to make — the
+              referral beside it stays an outline. */}
+          <PrimaryButton onClick={onShopMore} className="shrink-0">Shop more carriers</PrimaryButton>
+        </div>
+      )}
 
       {onRefer && (
         <div className="rounded-xl p-4 flex flex-wrap items-center justify-between gap-3"
