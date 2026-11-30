@@ -170,7 +170,7 @@ export default function PrintSummary({ formData, visible, onClose, onEdit }) {
                   <Row label="Legal Name" value={biz.name} />
                   <Row label="Structure" value={ENTITY_LABELS[biz.entityType]} />
                   <Row label="FEIN" value={biz.fein} />
-                  <Row label="Contractor Licence" value={biz.license} />
+                  <Row label="Contractor License" value={biz.license || pz.contractorLicense} />
                   <Row label="Year Established" value={biz.yearEstablished} />
                   <Row label="Industry Experience" value={biz.industryExperience && `${biz.industryExperience} yrs`} />
                   <Row label="DBA" value={biz.hasDba ? biz.dbaName : ""} />

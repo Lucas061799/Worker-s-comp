@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Input, Select, Checkbox, FormGrid } from '../../components/FormField'
+import { Input, Select, Checkbox, FormGrid, DateInput } from '../../components/FormField'
 import AddressAutocomplete from '../../components/AddressAutocomplete'
 import { FieldGroup, YesNo, InfoPanel, Tag, InfoDot } from '../../components/wc/primitives'
 import { US_STATES } from '../PageZero'
@@ -59,9 +59,14 @@ export default function BusinessInfo({ formData, updateFormData, showErrors = fa
   const isTransportation = !!pageZero.isTransportation
 
   const set = (key) => (val) => updateFormData('business', { [key]: val })
+  /* The effective date and license number were first given on the Appetite
+     check, and the sidebar, quote and summary read them from there. These
+     boxes edit that same answer rather than keeping a copy, so a change here
+     is the date everything else shows. */
+  const setPageZero = (key) => (val) => updateFormData('pageZero', { [key]: val })
   const err = (key) => showErrors && (data[key] === undefined || data[key] === null || data[key] === '')
 
-  /* A contracting class started with a licence number means CSLB has already
+  /* A contracting class started with a license number means CSLB has already
      been asked, and what it returns lands on this screen. The agent is told so
      and asked to check it, rather than finding fields filled in with no
      explanation. The chip marks which fields it filled. */
@@ -103,7 +108,7 @@ export default function BusinessInfo({ formData, updateFormData, showErrors = fa
       {cslbFound && (
         <InfoPanel
           tone="good"
-          lead={<>CSLB licence {cslbLicense} found.</>}
+          lead={<>CSLB license {cslbLicense} found.</>}
         >
           We prefilled the fields tagged CSLB. Please confirm them.
         </InfoPanel>
@@ -111,6 +116,17 @@ export default function BusinessInfo({ formData, updateFormData, showErrors = fa
 
       <FieldGroup label="Company">
         <div className="space-y-5">
+          {/* One column of the three the rows below use, so it lines up with
+              Entity type rather than running half the card. */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-5">
+            <DateInput
+              label="Effective date"
+              required
+              value={pageZero.effectiveDate}
+              onChange={setPageZero('effectiveDate')}
+            />
+          </div>
+
           {/* The name takes two columns of the three the row below uses, so
               the legal name has room to be read and FEIN keeps the width its
               nine digits need. */}
@@ -211,6 +227,12 @@ export default function BusinessInfo({ formData, updateFormData, showErrors = fa
               value={data.website}
               onChange={set('website')}
               placeholder="e.g. www.sierraridgeplumbing.com"
+            />
+            <Input
+              label={fieldLabel('Contractor license number')}
+              value={pageZero.contractorLicense}
+              onChange={setPageZero('contractorLicense')}
+              placeholder="License number"
             />
           </FormGrid>
         </div>
@@ -344,7 +366,7 @@ export default function BusinessInfo({ formData, updateFormData, showErrors = fa
         </div>
       </FieldGroup>
 
-      <FieldGroup label="Applicant contact info">
+      <FieldGroup label="Insured contact info">
         <div className="space-y-5">
           <FormGrid>
             <Input
