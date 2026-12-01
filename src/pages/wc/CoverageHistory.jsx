@@ -1,10 +1,8 @@
-import { Input, Select, Textarea, FormGrid, DateInput } from '../../components/FormField'
+import { Input, Select, FormGrid, DateInput } from '../../components/FormField'
 import {
   FieldGroup,
   Segmented,
   YesNo,
-  AlertGlyph,
-  CheckGlyph,
   InfoPanel,
 } from '../../components/wc/primitives'
 
@@ -44,9 +42,6 @@ function PillField({ label, required, children }) {
 }
 
 
-const MIN_WORDS = 10
-const countWords = (text) => (text || '').trim().split(/\s+/).filter(Boolean).length
-
 export default function CoverageHistory({ formData, updateFormData }) {
   const data = formData.history || {}
   const status = data.coverageStatus || 'inforce'
@@ -54,7 +49,6 @@ export default function CoverageHistory({ formData, updateFormData }) {
   const claimCount = data.claimCount ?? 0
 
   const patch = (partial) => updateFormData('history', partial)
-  const words = countWords(data.operations)
 
   // Only a risk with a current or recently-lapsed policy has these.
   const hasPriorPolicy = status === 'inforce' || status === 'lapse'
@@ -87,12 +81,11 @@ export default function CoverageHistory({ formData, updateFormData }) {
       {/* Shown when the applicant's FEIN is blocked by another submission in
           the last 30 days. Always on in the mockup — there is no clearance
           check behind it yet. */}
-      <InfoPanel tone="warn" lead="Heads up.">
-        We found another submission for this applicant submitted within the past 30 days.
-        We operate on a jump-ball basis, so no Broker of Record (BOR) letter is required at
-        this time. We&rsquo;ll re-run this check again when bind is attempted to confirm there&rsquo;s
-        no duplicate submission — the first submission to bind coverage with the
-        applicant&rsquo;s approval gets the business.
+      {/* The lead runs into the sentence rather than standing on a line of
+          its own, so the notice reads as one short paragraph. */}
+      <InfoPanel tone="warn" className="sm:w-3/4">
+        <b className="font-semibold text-navy text-[13px]">Heads up.</b> Another agent submitted this business in the last 30 days. No BOR letter is needed.
+        Whoever binds first with the insured&rsquo;s approval gets the account.
       </InfoPanel>
 
       {/* A form, not a question list: typed and chosen values carry their
@@ -176,42 +169,6 @@ export default function CoverageHistory({ formData, updateFormData }) {
             </FormGrid>
           )}
 
-          {/* The count lives inside the field's own wrapper, so the group's
-              space-y-5 pushes the pair rather than opening a gap between the
-              box and the line that belongs to it. */}
-          <div>
-            <Textarea
-              label="Description of operations"
-              required
-              value={data.operations}
-              onChange={val => patch({ operations: val })}
-              placeholder="Briefly describe what the business does day to day (at least 10 words)…"
-              rows={3}
-            />
-            {/* Not how many words, only whether there are enough: the
-                running count was a number to do arithmetic on, where the
-                answer wanted is yes or no. The chips are the pair this app
-                already uses for pass and fail, so no new colour appears
-                for this one line. */}
-            <p className={`text-[11px] mt-1.5 flex items-center gap-1.5 text-gray-500 ${
-              words >= MIN_WORDS ? 'im-mark-pass' : 'im-mark-fail'}`}>
-              {/* The label is its own span, not a bare text node: a text
-                  node becomes an anonymous flex item, which is a fragile
-                  thing to hang items-center on. The literal space goes with
-                  it — gap-1.5 already sets the distance. */}
-              {words >= MIN_WORDS ? (
-                <>
-                  <CheckGlyph className="w-3.5 h-3.5 shrink-0" />
-                  <span>Meets the {MIN_WORDS}-word minimum</span>
-                </>
-              ) : (
-                <>
-                  <AlertGlyph className="w-3.5 h-3.5 shrink-0" />
-                  <span>At least {MIN_WORDS} words</span>
-                </>
-              )}
-            </p>
-          </div>
         </div>
       </FieldGroup>
 
