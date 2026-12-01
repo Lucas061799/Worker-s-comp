@@ -229,7 +229,7 @@ function App() {
       const bind = same ? (prev.bind || {}) : rest
       return {
         ...prev,
-        bind: { ...bind, selectedCarrier: result.name, selectedCarrierId: result.id, premium: result.price },
+        bind: { ...bind, selectedCarrier: result.name, selectedCarrierId: result.id, premium: result.price, declined: false },
         subclass: same ? prev.subclass : {},
       }
     })
@@ -407,16 +407,41 @@ owner_involved: 'yes',
     setSubmitted(true)
   }
 
+  /* Straight to Your quote on CNA, carrier questions answered, before
+     binding — where the Shop more and refer boxes sit. */
+  const jumpToQuote = (carrier = { name: 'CNA', id: 'cna' }, declined = false) => {
+    seedDemoData()
+    updateFormData('bind', {
+      selectedCarrier: carrier.name,
+      selectedCarrierId: carrier.id,
+      declined,
+      premium: null, // a figure left by an earlier pick would be another carrier's
+      carrierQuestions: true,
+      bound: false,
+    })
+    setIndicationReady(true)
+    setShowingIndication(false)
+    setRating(false)
+    setFinalizing(false)
+    setReferralStage(null)
+    setBinding(false)
+    setSubmitted(false)
+    setActiveStep(8)
+  }
+
   const demoJumps = [
     { key: 'landing',    label: 'Landing',           go: resetAll },
     { key: 'form',       label: 'Application form',  go: () => jumpToStep(1) },
     { key: 'indication', label: 'Price indication',  go: jumpToIndication },
+    { key: 'quote',      label: 'Your quote',        go: () => jumpToQuote() },
+    { key: 'declined',   label: 'Carrier declined',  go: () => jumpToQuote({ name: 'Berkshire Hathaway GUARD', id: 'clearspring' }, true) },
     { key: 'submission', label: 'Submission',        go: jumpToSubmission },
   ]
 
   const demoActive = submitted ? 'submission'
     : !pageZeroDone ? 'landing'
     : showingIndication ? 'indication'
+    : activeStep === 8 ? (formData.bind?.declined ? 'declined' : 'quote')
     : 'form'
 
   if (!pageZeroDone) {
@@ -724,6 +749,7 @@ owner_involved: 'yes',
                       onBound={() => setBinding(true)}
                       onBack={() => setActiveStep(7)}
                       onRefer={() => setReferralStage('form')}
+                      onShopMore={goToIndication}
                     />
                   )}
                   {!rating && !finalizing && !showingIndication && !referralStage && currentKey === 'quote' && binding && (
