@@ -660,7 +660,7 @@ function StateCard({ st, locs, entityType, sd, patch, mod, setMod, layout = 'box
     >
       <span className="im-state-next-check w-7 h-7 shrink-0 rounded-full inline-flex items-center justify-center">
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#7C3AED"
-          strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 13l4 4L19 7" />
         </svg>
       </span>
