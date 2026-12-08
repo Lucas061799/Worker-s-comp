@@ -75,7 +75,7 @@ export default function CoverageHistory({ formData, updateFormData }) {
   const setStatus = (val) => patch({
     coverageStatus: val,
     ...(val === 'lapse' ? {} : { lapseReason: '', lapseReasonOther: '' }),
-    ...(val === 'noprior' ? {} : { noPriorReason: '' }),
+    ...(val === 'noprior' ? {} : { noPriorReason: '', noPriorReasonOther: '' }),
     ...(val === 'inforce' ? { lastCoverageDate: '' } : {}),
   })
 
@@ -187,9 +187,10 @@ export default function CoverageHistory({ formData, updateFormData }) {
             </FormGrid>
           )}
 
-          {/* No prior asks one thing and asks nothing else: there is no
-              policy to describe, only why there has never been one. It
-              takes the same half-row a reason takes above. */}
+          {/* No prior describes no policy, only why there has never been
+              one — so the reason is all it asks, and the specify box only
+              where the reason itself says nothing. Same pair, same slots,
+              as a lapse takes above. */}
           {status === 'noprior' && (
             <FormGrid>
               {/* The menu is allowed past the box it hangs from: at the
@@ -202,8 +203,26 @@ export default function CoverageHistory({ formData, updateFormData }) {
                 wideMenu
                 options={NO_PRIOR_REASONS}
                 value={data.noPriorReason}
-                onChange={val => patch({ noPriorReason: val })}
+                /* Moving off Other drops what was typed under it, so a
+                   changed answer cannot leave its old explanation behind
+                   on the submission. */
+                onChange={val => patch({
+                  noPriorReason: val,
+                  ...(val === 'Other' ? {} : { noPriorReasonOther: '' }),
+                })}
               />
+              {/* Other on its own says nothing an underwriter can use, so
+                  it asks. It lands in the slot beside the reason, which
+                  fills the row. */}
+              {data.noPriorReason === 'Other' && (
+                <Input
+                  label="Please specify"
+                  required
+                  value={data.noPriorReasonOther}
+                  onChange={val => patch({ noPriorReasonOther: val })}
+                  placeholder="Why has there been no coverage?"
+                />
+              )}
             </FormGrid>
           )}
 
