@@ -647,15 +647,16 @@ function StateCard({ st, locs, entityType, sd, patch, mod, setMod, layout = 'box
 
   /* The hand-off, at the foot of a state that is finished while another
      one is not. The agent has just answered the last box on this card and
-     has no reason to look at the tabs again — so the card says which state
-     is still waiting, what it wants, and takes them there. It is not a
-     warning: nothing here is wrong, so it reads as the brand chip reads,
-     not as the amber notice at the page's foot does. */
+     has no reason to look at the tabs again — so the card says this state
+     is done and takes them to the one that is waiting. One line: what the
+     other state still owes belongs to that state's own card and to the
+     notice at the page's foot, not here. It is not a warning either —
+     nothing is wrong, so it reads as the brand chip reads. */
   const handOff = jumpTo && (
     <button
       type="button"
       onClick={() => onJump && onJump(jumpTo.st)}
-      className="im-state-next w-full flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-xl px-4 sm:px-5 py-3.5 text-left transition"
+      className="im-state-next w-full flex items-center gap-3.5 rounded-xl px-4 sm:px-5 py-3 text-left transition"
     >
       <span className="im-state-next-check w-7 h-7 shrink-0 rounded-full inline-flex items-center justify-center">
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#7C3AED"
@@ -663,13 +664,8 @@ function StateCard({ st, locs, entityType, sd, patch, mod, setMod, layout = 'box
           <path d="M5 13l4 4L19 7" />
         </svg>
       </span>
-      <span className="min-w-0">
-        <span className="block text-[13px] font-semibold text-navy">
-          {STATE_NAMES[st] || st} is answered.
-        </span>
-        <span className="block text-[12px] text-gray-500 mt-0.5">
-          {jumpTo.name} still needs {andList(jumpTo.missing)}.
-        </span>
+      <span className="min-w-0 truncate text-[13px] font-semibold text-navy">
+        {STATE_NAMES[st] || st} is answered.
       </span>
       <span className="im-state-next-cta ml-auto shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-[13px] font-bold">
         <span className="text-gradient">Go to {jumpTo.name}</span>
