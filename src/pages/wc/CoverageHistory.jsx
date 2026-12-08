@@ -28,6 +28,19 @@ const LAPSE_REASONS = [
   'Other',
 ]
 
+/* Why there is no history rather than a hole in one. Underwriting reads a
+   business that never needed cover differently from one that could not get
+   it, and the difference does not survive being left blank. */
+const NO_PRIOR_REASONS = [
+  'No employees',
+  'Previously exempt',
+  'Previously covered under another policy',
+  'Previously used subcontractors only',
+  'Business operations changed',
+  'Previously unable to obtain coverage',
+  'Other',
+]
+
 /* Label above a pill answer — the shape Business info uses for its
    mailing-address and additional-locations questions. */
 function PillField({ label, required, children }) {
@@ -62,6 +75,7 @@ export default function CoverageHistory({ formData, updateFormData }) {
   const setStatus = (val) => patch({
     coverageStatus: val,
     ...(val === 'lapse' ? {} : { lapseReason: '', lapseReasonOther: '' }),
+    ...(val === 'noprior' ? {} : { noPriorReason: '' }),
     ...(val === 'inforce' ? { lastCoverageDate: '' } : {}),
   })
 
@@ -111,9 +125,13 @@ export default function CoverageHistory({ formData, updateFormData }) {
           {hasPriorPolicy && (
             <FormGrid>
               {status === 'lapse' && (
+                /* Same reason as the no-prior menu below: "Prior policy
+                   non-renewed and not replaced" wants 343px and the
+                   half-row gives it 312. */
                 <Select
                   label="Reason for lapse"
                   required
+                  wideMenu
                   options={LAPSE_REASONS}
                   value={data.lapseReason}
                   /* Moving off Other drops what was typed under it, so a
@@ -166,6 +184,26 @@ export default function CoverageHistory({ formData, updateFormData }) {
                   onChange={val => patch({ lastCoverageDate: val })}
                 />
               )}
+            </FormGrid>
+          )}
+
+          {/* No prior asks one thing and asks nothing else: there is no
+              policy to describe, only why there has never been one. It
+              takes the same half-row a reason takes above. */}
+          {status === 'noprior' && (
+            <FormGrid>
+              {/* The menu is allowed past the box it hangs from: at the
+                  half-row width "Previously covered under another policy"
+                  came back as "...under another po…", which is the half of
+                  the answer that says which one it is. */}
+              <Select
+                label="Reason for no prior coverage"
+                required
+                wideMenu
+                options={NO_PRIOR_REASONS}
+                value={data.noPriorReason}
+                onChange={val => patch({ noPriorReason: val })}
+              />
             </FormGrid>
           )}
 
