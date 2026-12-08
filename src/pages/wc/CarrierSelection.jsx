@@ -8,15 +8,14 @@ const BRAND_GRADIENT = 'linear-gradient(88.09deg, #5C2ED4 0.11%, #A614C3 63.8%)'
    the same `clearspring` id. The Hartford and Travelers appear in neither the
    prototype nor either BRD, so they are gone; Great American, Pie and
    ICW/Zenith were missing. Logos are the generic set we hold, reused as
-   placeholders until real marks arrive. Pie leads the list while it
-   carries the promotion. */
+   placeholders until real marks arrive. The order is the prototype's; the
+   two marks that single a carrier out sit where the business wants them —
+   the promotion on AmTrust, the recommendation on CNA. */
 export const CARRIERS = [
   {
     id: 'pie',        name: 'Pie',
-    sub: 'Direct bill only · +2% promo',
+    sub: 'Direct bill only',
     tagline: 'Carrier-controlled turnaround',
-    promo: true,
-    reco: true,
     sla: '1 business day',
     own: 'Carrier-controlled turnaround',
     billing: 'Direct bill only',
@@ -25,8 +24,9 @@ export const CARRIERS = [
   },
   {
     id: 'amtrust',    name: 'AmTrust',
-    sub: 'Agency bill only',
+    sub: 'Agency bill only · +2% promo',
     tagline: 'Instant on eligible classes',
+    promo: true,
     sla: 'Instant on eligible classes',
     /* The tile face shows the turnaround beside a 24px price, so the one
        carrier whose quote SLA is a sentence carries a face-length form of
@@ -51,9 +51,13 @@ export const CARRIERS = [
     id: 'cna',        name: 'CNA',
     sub: 'Agency bill · premium finance available',
     tagline: 'BTIS handles endorsements and billing end-to-end',
-    /* BTIS services it in-house — the market page's ribbon. Separate from
-       `reco`, the recommendation on the price cards. */
+    /* Two marks, and they are not the same one. `serviced` is the market
+       page's ribbon: BTIS runs the policy in-house. `reco` is the price
+       card's highlight: of everything that came back, this is the one BTIS
+       would put the risk on. CNA holds both — the reason for the second is
+       the first. */
     serviced: true,
+    reco: true,
     sla: '~2 hrs',
     own: 'BTIS handles endorsements + billing',
     billing: 'Agency bill · premium finance available',

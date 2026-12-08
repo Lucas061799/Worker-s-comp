@@ -202,22 +202,22 @@ function RecoDot() {
    the prototype — marketing owns the real wording, and the promotions in
    particular change by quarter. */
 const RECO_MARKETING = {
-  pie: {
+  cna: {
     promotions: [
       {
         title: 'New business incentive',
-        body: '+1.5% commission on new Pie workers’ comp policies bound through BTIS by Dec 31, 2026.',
+        body: '+1.5% commission on new CNA workers’ comp policies bound through BTIS by Dec 31, 2026.',
       },
       {
         title: 'Premium finance',
-        body: 'No-fee premium finance on Pie policies over $25,000 annual premium.',
+        body: 'No-fee premium finance on CNA policies over $25,000 annual premium.',
       },
     ],
     highlights: [
-      'Strong appetite for artisan contractors with 3+ years in business',
-      'Instant bind on eligible classes',
-      'Same-day endorsement turnaround',
-      'Broker fee collected at new business and at renewal',
+      'Serviced end to end by BTIS — endorsements and billing never leave',
+      'Quotes back in about two hours',
+      'Same-day endorsement turnaround, BTIS handled',
+      'Agency bill with premium finance available',
     ],
   },
 }
