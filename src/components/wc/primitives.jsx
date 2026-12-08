@@ -897,15 +897,23 @@ export function AddAnother({ onClick, children, disabled = false }) {
   )
 }
 
-/* Primary gradient button. */
-export function PrimaryButton({ children, onClick, disabled = false, className = '' }) {
+/* Primary gradient button.
+
+   `soft` is off without being `disabled`: it reads the same, and announces
+   the same through aria-disabled, but still takes the press. A button that
+   cannot be pressed also cannot say why it is off, and on a page where the
+   thing left unanswered is behind a tab the agent is not looking at, why is
+   the whole of what they need. */
+export function PrimaryButton({ children, onClick, disabled = false, soft = false, className = '' }) {
+  const off = disabled || soft
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`h-10 px-6 min-w-[112px] inline-flex items-center justify-center rounded-xl text-sm font-bold transition-all ${disabled ? '' : 'force-white-text'} ${className}`}
-      style={disabled
+      aria-disabled={off || undefined}
+      className={`h-10 px-6 min-w-[112px] inline-flex items-center justify-center rounded-xl text-sm font-bold transition-all ${off ? '' : 'force-white-text'} ${className}`}
+      style={off
         ? { background: 'var(--fill-disabled)', color: '#9CA3AF', cursor: 'not-allowed' }
         : { background: BRAND_GRADIENT, color: 'white', boxShadow: '0 4px 16px rgba(92,46,212,0.28)' }}
     >
@@ -915,7 +923,7 @@ export function PrimaryButton({ children, onClick, disabled = false, className =
 }
 
 /* Back / Continue footer for a step. */
-export function StepNav({ onBack, onContinue, canContinue = true, hint, continueLabel = 'Continue' }) {
+export function StepNav({ onBack, onContinue, canContinue = true, softBlock = false, hint, continueLabel = 'Continue' }) {
   return (
     <div>
       {hint && (
@@ -941,7 +949,15 @@ export function StepNav({ onBack, onContinue, canContinue = true, hint, continue
             payment one does, through its own Pay button — so Continue is
             optional and the row keeps Back on the left. */}
         {onContinue
-          ? <PrimaryButton onClick={onContinue} disabled={!canContinue}>{continueLabel}</PrimaryButton>
+          ? (
+            <PrimaryButton
+              onClick={onContinue}
+              disabled={!canContinue && !softBlock}
+              soft={!canContinue && softBlock}
+            >
+              {continueLabel}
+            </PrimaryButton>
+          )
           : <span />}
       </div>
     </div>

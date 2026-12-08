@@ -534,7 +534,17 @@ owner_involved: 'yes',
       <Locations formData={formData} updateFormData={updateFormData}
         onBack={() => goToStep(hasLosses ? 3 : 2)} onContinue={() => goToStep(4)} />
     ) }] : []),
-    { id: 4, key: 'coverages', title: titles.coverages, el: <StateCoverages formData={formData} updateFormData={updateFormData} replaceFormSection={replaceFormSection} /> },
+    /* Its own footer, because what stops Continue here is behind a tab:
+       the page has to be able to say which state is short and open it. */
+    { id: 4, key: 'coverages', title: titles.coverages, ownNav: true, el: (
+      <StateCoverages
+        formData={formData}
+        updateFormData={updateFormData}
+        replaceFormSection={replaceFormSection}
+        onBack={() => goToStep(hasLocations ? 9 : hasLosses ? 3 : 2)}
+        onContinue={() => goToStep(5)}
+      />
+    ) },
     { id: 5, key: 'questions', title: titles.questions, ownNav: true, el: (
       <UnderwritingQuestions
         formData={formData}

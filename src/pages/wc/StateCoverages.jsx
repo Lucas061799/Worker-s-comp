@@ -11,6 +11,7 @@ import {
   InfoPanel,
   Tag,
   SideSheet,
+  StepNav,
 } from '../../components/wc/primitives'
 
 /* Policy-level, so it sits above the state cards — everything inside a
@@ -128,6 +129,35 @@ function DualWagePanel({ onClose }) {
 
 const emptyClass  = () => ({ location: '', code: '', description: '', payroll: '', ftEmployees: '', ptEmployees: '' })
 const emptyOfficer = () => ({ name: '', title: '', ownership: '', status: 'include' })
+
+const filled = (v) => String(v ?? '').trim() !== ''
+
+/* What a state still owes, named the way the sections on its card are.
+   Only what an agent has to type counts: the blanket waiver, an officer's
+   status, a class's location and the policy limit all come with an answer
+   already showing, so none of them can be what is missing — a page that
+   stops on a field the agent can see filled in has nothing to tell them. */
+function missingIn(sd, mod) {
+  const miss = []
+  if (!filled(mod)) miss.push('an experience mod')
+
+  const officers = sd.officers || []
+  if (!officers.length || officers.some(o => !filled(o.name) || !filled(o.title) || !filled(o.ownership)))
+    miss.push('owner and officer details')
+
+  const classes = sd.classes || []
+  if (!classes.length || classes.some(c =>
+    !filled(c.code) || !filled(c.payroll) || !filled(c.ftEmployees) || !filled(c.ptEmployees)))
+    miss.push('class and payroll rows')
+
+  if (sd.usesSubs === 'yes' && (!filled(sd.subPercent) || !filled(sd.subCertificates)))
+    miss.push('subcontractor details')
+
+  return miss
+}
+
+const andList = (xs) => xs.length < 2 ? (xs[0] || '')
+  : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
 
 /* FormField's label, for the hand-built controls that sit beside an Input
    and have to line up with it. */
@@ -630,7 +660,7 @@ function StateCard({ st, locs, entityType, sd, patch, mod, setMod, layout = 'box
   )
 }
 
-export default function StateCoverages({ formData, updateFormData, replaceFormSection }) {
+export default function StateCoverages({ formData, updateFormData, replaceFormSection, onBack, onContinue }) {
   const pz = formData.pageZero || {}
   const business = formData.business || {}
   const data = formData.coverage || {}
@@ -734,6 +764,35 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
   const setModOf = (st) => (val) => st === homeState
     ? updateFormData('underwriting', { experienceMod: val, experienceModSource: 'Manual' })
     : patchState(st)({ mod: val })
+
+  /* Which states are short, in tab order, and what each of them owes. Read
+     every time rather than held: the moment the last box is typed the
+     notice goes and Continue comes on, without anything having to clear
+     it. */
+  const shortStates = states
+    .map(st => ({ st, name: STATE_NAMES[st] || st, missing: missingIn(stateDataFor(st), modOf(st)) }))
+    .filter(x => x.missing.length > 0)
+  const complete = shortStates.length === 0
+
+  /* Set by a press on a Continue that is off. The page does not open with
+     a complaint on it — the greyed button is the first thing it says, and
+     this is only what it answers with when the agent presses anyway. */
+  const [attempted, setAttempted] = useState(false)
+
+  const tryContinue = () => {
+    if (complete) {
+      onContinue && onContinue()
+      return
+    }
+    setAttempted(true)
+    /* Open the first state that is short rather than only naming it: what
+       is missing is behind a tab the agent is not looking at, so being told
+       about it is no use unless the page goes there too. The accordion
+       unfolds it instead of switching. */
+    const first = shortStates[0].st
+    setActiveState(first)
+    setOpenStates(cur => (cur.includes(first) ? cur : [...cur, first]))
+  }
 
   return (
     <div className="w-full space-y-6">
@@ -920,6 +979,27 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
           Demo only — other layouts of this page, on the same answers.
         </p>
       </div>
+
+      {attempted && !complete && (
+        <InfoPanel tone="warn">
+          <b className="font-semibold text-navy">
+            {shortStates.length === 1
+              ? `${shortStates[0].name} is not finished.`
+              : `${shortStates.length} states are not finished.`}
+          </b>{' '}
+          {shortStates.map(x => `${x.name} still needs ${andList(x.missing)}`).join('. ')}.
+          {' '}Continue opens once every state is answered.
+        </InfoPanel>
+      )}
+
+      <StepNav
+        onBack={onBack}
+        onContinue={tryContinue}
+        canContinue={complete}
+        /* Off, but still pressable, so the press is what names the state
+           that is short and opens it. */
+        softBlock
+      />
     </div>
   )
 }
