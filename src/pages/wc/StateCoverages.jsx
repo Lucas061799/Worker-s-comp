@@ -657,10 +657,12 @@ function StateCard({ st, locs, entityType, sd, patch, mod, setMod, layout = 'box
       onClick={() => onJump && onJump(jumpTo.st)}
       className="im-state-next w-full flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-xl px-4 sm:px-5 py-3.5 text-left transition"
     >
-      <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#7C3AED"
-        strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M5 13l4 4L19 7" />
-      </svg>
+      <span className="im-state-next-check w-7 h-7 shrink-0 rounded-full inline-flex items-center justify-center">
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#7C3AED"
+          strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 13l4 4L19 7" />
+        </svg>
+      </span>
       <span className="min-w-0">
         <span className="block text-[13px] font-semibold text-navy">
           {STATE_NAMES[st] || st} is answered.
@@ -669,7 +671,7 @@ function StateCard({ st, locs, entityType, sd, patch, mod, setMod, layout = 'box
           {jumpTo.name} still needs {andList(jumpTo.missing)}.
         </span>
       </span>
-      <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 text-[13px] font-bold">
+      <span className="im-state-next-cta ml-auto shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-[13px] font-bold">
         <span className="text-gradient">Go to {jumpTo.name}</span>
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#A614C3"
           strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -1891,6 +1891,54 @@ html[data-dark="true"] body .print-btn-text {
   box-shadow: 0 4px 14px rgba(167,139,250,0.2) !important;
 }
 
+/* The tick gets a disc of its own, so "answered" reads as a mark and not
+   as stray punctuation leaning on the text. And the hand-off's words get a
+   pill: the strip as a whole is the button, but the eye wants somewhere to
+   aim, so the pill carries the press and fills with the brand on hover —
+   one hover, the whole row answers. */
+.im-state-next-check {
+  background: var(--surface-card);
+  border: 1px solid rgba(92,46,212,0.22);
+}
+.im-state-next-cta {
+  background: var(--surface-card);
+  border: 1px solid rgba(92,46,212,0.28);
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.im-state-next:hover .im-state-next-cta {
+  background: linear-gradient(88.09deg, #5C2ED4 0.11%, #A614C3 63.8%);
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(92,46,212,0.26);
+}
+.im-state-next:hover .im-state-next-cta .text-gradient {
+  background: none !important;
+  -webkit-text-fill-color: #fff !important;
+  color: #fff !important;
+}
+.im-state-next:hover .im-state-next-cta svg { stroke: #fff; }
+
+[data-dark="true"] .im-state-next-check,
+[data-dark="true"] .bop-page .im-state-next-check {
+  background: rgba(255,255,255,0.07) !important;
+  border-color: rgba(167,139,250,0.35) !important;
+}
+[data-dark="true"] .im-state-next-check svg,
+[data-dark="true"] .bop-page .im-state-next-check svg { stroke: #A78BFA; }
+[data-dark="true"] .im-state-next-cta,
+[data-dark="true"] .bop-page .im-state-next-cta {
+  background: rgba(255,255,255,0.07) !important;
+  border-color: rgba(167,139,250,0.4) !important;
+}
+[data-dark="true"] .im-state-next-cta svg,
+[data-dark="true"] .bop-page .im-state-next-cta svg { stroke: #A78BFA; }
+[data-dark="true"] .im-state-next:hover .im-state-next-cta,
+[data-dark="true"] .bop-page .im-state-next:hover .im-state-next-cta {
+  background: linear-gradient(88.09deg, #5C2ED4 0.11%, #A614C3 63.8%) !important;
+  border-color: transparent !important;
+}
+[data-dark="true"] .im-state-next:hover .im-state-next-cta svg,
+[data-dark="true"] .bop-page .im-state-next:hover .im-state-next-cta svg { stroke: #fff !important; }
+
 /* The same edge without the affordance, for a card whose button is the
    control rather than the card itself. No cursor and no lift — only the
    border, which the card carries at transparent so hover has something
