@@ -1865,6 +1865,32 @@ html[data-dark="true"] body .print-btn-text {
   outline-offset: 3px;
 }
 
+/* The hand-off at the foot of a finished state. The brand chip's ground
+   and edge, because nothing here is wrong — it is the page saying what is
+   left, not that something is amiss — and the edge deepens on hover like
+   everything else on the page you can press. */
+.im-state-next {
+  background: linear-gradient(88.09deg, rgba(92,46,212,0.05) 0%, rgba(166,20,195,0.05) 100%);
+  border: 1px solid rgba(92,46,212,0.18);
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.im-state-next:hover {
+  border-color: #7C3AED;
+  box-shadow: 0 4px 14px rgba(92,46,212,0.14);
+}
+.im-state-next:focus-visible { outline: 2px solid #A614C3; outline-offset: 3px; }
+[data-dark="true"] .im-state-next,
+[data-dark="true"] .bop-page .im-state-next {
+  background: linear-gradient(88.09deg, rgba(124,58,237,0.16) 0%, rgba(166,20,195,0.16) 100%) !important;
+  border-color: rgba(167,139,250,0.35) !important;
+}
+[data-dark="true"] .im-state-next:hover,
+[data-dark="true"] .bop-page .im-state-next:hover {
+  border-color: #A78BFA !important;
+  box-shadow: 0 4px 14px rgba(167,139,250,0.2) !important;
+}
+
 /* The same edge without the affordance, for a card whose button is the
    control rather than the card itself. No cursor and no lift — only the
    border, which the card carries at transparent so hover has something

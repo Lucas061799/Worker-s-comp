@@ -267,7 +267,8 @@ function officerRule(st, entityType) {
    its subcontractors. There is no "add state" control — a state arrives
    here by having a location added to it on Locations, which is the only
    place the address behind it is captured. */
-function StateCard({ st, locs, entityType, sd, patch, mod, setMod, layout = 'boxes', showTitle = true }) {
+function StateCard({ st, locs, entityType, sd, patch, mod, setMod, layout = 'boxes', showTitle = true,
+  jumpTo = null, onJump }) {
   /* Shown when a twin arrives, and whenever the agent asks for it back. */
   const [wagePanel, setWagePanel] = useState(false)
   const officers = sd.officers || []
@@ -644,19 +645,60 @@ function StateCard({ st, locs, entityType, sd, patch, mod, setMod, layout = 'box
     </>
   )
 
+  /* The hand-off, at the foot of a state that is finished while another
+     one is not. The agent has just answered the last box on this card and
+     has no reason to look at the tabs again — so the card says which state
+     is still waiting, what it wants, and takes them there. It is not a
+     warning: nothing here is wrong, so it reads as the brand chip reads,
+     not as the amber notice at the page's foot does. */
+  const handOff = jumpTo && (
+    <button
+      type="button"
+      onClick={() => onJump && onJump(jumpTo.st)}
+      className="im-state-next w-full flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-xl px-4 sm:px-5 py-3.5 text-left transition"
+    >
+      <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#7C3AED"
+        strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 13l4 4L19 7" />
+      </svg>
+      <span className="min-w-0">
+        <span className="block text-[13px] font-semibold text-navy">
+          {STATE_NAMES[st] || st} is answered.
+        </span>
+        <span className="block text-[12px] text-gray-500 mt-0.5">
+          {jumpTo.name} still needs {andList(jumpTo.missing)}.
+        </span>
+      </span>
+      <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 text-[13px] font-bold">
+        <span className="text-gradient">Go to {jumpTo.name}</span>
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#A614C3"
+          strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M13 7l5 5-5 5M6 12h12" />
+        </svg>
+      </span>
+    </button>
+  )
+
   /* Four cards stacked: the state's own terms, then its officers, its
      classes and its subcontractors, each boxed on its own. Or, in the
-     earlier layout, all of it in the one state card. */
+     earlier layout, all of it in the one state card. Either way the
+     hand-off stands outside the card — both layouts give the card the
+     soft ground, and a tinted strip on it would have read as another
+     field rather than as the way out. */
   return boxed ? (
     <div className="space-y-6">
       <div className="im-field-card rounded-xl p-5 sm:p-6" style={STATE_CARD_STYLE}>{head}</div>
       {sections}
+      {handOff}
     </div>
   ) : (
-    <div className="im-field-card rounded-xl p-5 sm:p-6" style={STATE_CARD_STYLE}>
-      {head}
-      {sections}
-    </div>
+    <>
+      <div className="im-field-card rounded-xl p-5 sm:p-6" style={STATE_CARD_STYLE}>
+        {head}
+        {sections}
+      </div>
+      {handOff && <div className="mt-6">{handOff}</div>}
+    </>
   )
 }
 
@@ -779,6 +821,31 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
      this is only what it answers with when the agent presses anyway. */
   const [attempted, setAttempted] = useState(false)
 
+  /* Opening a state means switching to it in the tabs and the toggle and
+     unfolding it in the accordion, and in all three scrolling to where it
+     starts — the agent is at the foot of a long card when they ask for it,
+     and a switch that leaves them there looks like nothing happened. */
+  const goToState = (st) => {
+    setActiveState(st)
+    setOpenStates(cur => (cur.includes(st) ? cur : [...cur, st]))
+    requestAnimationFrame(() => {
+      document.querySelector(`[data-state-anchor="${st}"]`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+  }
+
+  /* What the finished state's card offers: the next state that is still
+     short, counting round from this one, so with more than two the offer
+     is the one after rather than always the first. Null while this state
+     is itself unfinished — it has nothing to hand on yet. */
+  const handOffFor = (st) => {
+    if (missingIn(stateDataFor(st), modOf(st)).length) return null
+    const i = states.indexOf(st)
+    const order = [...states.slice(i + 1), ...states.slice(0, i)]
+    const next = order.find(s => shortStates.some(x => x.st === s))
+    return next ? shortStates.find(x => x.st === next) : null
+  }
+
   const tryContinue = () => {
     if (complete) {
       onContinue && onContinue()
@@ -787,11 +854,8 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
     setAttempted(true)
     /* Open the first state that is short rather than only naming it: what
        is missing is behind a tab the agent is not looking at, so being told
-       about it is no use unless the page goes there too. The accordion
-       unfolds it instead of switching. */
-    const first = shortStates[0].st
-    setActiveState(first)
-    setOpenStates(cur => (cur.includes(first) ? cur : [...cur, first]))
+       about it is no use unless the page goes there too. */
+    goToState(shortStates[0].st)
   }
 
   return (
@@ -839,6 +903,7 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
                     role="tab"
                     aria-selected={on}
                     onClick={() => setActiveState(st)}
+                    data-state-anchor={st}
                     className={`im-state-toggle-btn${on ? ' im-state-toggle-on' : ''} inline-flex items-center gap-2 h-9 px-4 rounded-lg text-[13px] font-semibold`}
                   >
                     <span className="im-state-tab-code font-bold tracking-[0.06em] text-[11px]">{st}</span>
@@ -858,6 +923,8 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
             mod={modOf(active)}
             setMod={setModOf(active)}
             layout={layout}
+            jumpTo={handOffFor(active)}
+            onJump={goToState}
           />
         </div>
       ) : switcher === 'tabs' ? (
@@ -874,6 +941,7 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
                   role="tab"
                   aria-selected={on}
                   onClick={() => setActiveState(st)}
+                  data-state-anchor={st}
                   className={`im-state-tab${on ? ' im-state-tab-on' : ''} inline-flex items-center gap-2 h-10 px-5 rounded-t-lg text-[13px] font-semibold`}
                 >
                   {/* The code a step quieter than the name beside it, so the
@@ -899,6 +967,8 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
             mod={modOf(active)}
             setMod={setModOf(active)}
             layout={layout}
+            jumpTo={handOffFor(active)}
+            onJump={goToState}
           />
         </div>
       </div>
@@ -918,6 +988,7 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
                     type="button"
                     aria-expanded={open}
                     onClick={() => toggleOpen(st)}
+                    data-state-anchor={st}
                     className="im-state-acc-head w-full flex items-center gap-3 px-4 sm:px-5 h-14 text-left rounded-2xl"
                   >
                     <span className="im-state-tab-code font-bold tracking-[0.06em] text-[11px]">{st}</span>
@@ -942,6 +1013,8 @@ export default function StateCoverages({ formData, updateFormData, replaceFormSe
                         setMod={setModOf(st)}
                         layout={layout}
                         showTitle={false}
+                        jumpTo={handOffFor(st)}
+                        onJump={goToState}
                       />
                     </div>
                   )}
